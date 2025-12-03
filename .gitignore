@@ -1,0 +1,87 @@
+# =============================
+# Streamlit Secrets & Config
+# =============================
+# .streamlit/
+# !.streamlit/config.toml     # (Tùy chọn: nếu bạn muốn chia sẻ config chung)
+# Nhưng KHÔNG bao giờ commit secrets.toml!
+
+# Hoặc cụ thể hơn:
+.streamlit/secrets.toml
+
+
+# =============================
+# Python & Virtual Environment
+# =============================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.mypy_cache/
+.pytest_cache/
+.hypothesis/
+
+
+# =============================
+# IDE & Editor
+# =============================
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.code-workspace
+
+
+# =============================
+# OS & Temp files
+# =============================
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.swp
+*~
+
+
+# =============================
+# Build & Dist
+# =============================
+build/
+dist/
+*.egg-info/
+*.egg
+
+
+# =============================
+# Neo4j / Database
+# =============================
+*.db
+data/
+neo4j-data/
+
+
+# =============================
+# Logs & Debug
+# =============================
+*.log
+debug.log
+
+
+# =============================
+# Streamlit Cache
+# =============================
+.streamlit/cache/

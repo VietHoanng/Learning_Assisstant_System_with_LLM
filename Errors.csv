@@ -1,0 +1,434 @@
+ID,Error,Description,Example
+1,Missing semicolon,Câu lệnh không kết thúc bằng ';'.,int x = 5
+2,Unbalanced parentheses/brackets,Cặp '{}' hoặc '()' bị thiếu hoặc thừa.,if (a > 0 {
+3,Incorrect variable type declaration,Dùng kiểu không tồn tại hoặc gõ sai.,intr x;
+4,Function call with wrong prototype,Hàm được gọi với số tham số không đúng.,"foo(1,2); // foo chỉ nhận 1 tham số"
+5,Header not found,#include chỉ đến file không tồn tại.,#include <abc.h>
+6,Undefined reference,Khai báo hàm nhưng không định nghĩa.,void f(); int main(){f();}
+7,Multiple definition,Biến/hàm được định nghĩa nhiều lần.,int x=1; // ở nhiều file
+8,Missing library during linking,"Thiếu -lpthread, -lm,... khi build.",pthread_create(...)
+9,Segmentation fault,Truy cập vùng nhớ không hợp lệ.,int *p=NULL; *p=10;
+10,Buffer overflow,Ghi quá kích thước bộ nhớ cấp phát.,char a[5]; gets(a);
+11,Use-after-free,Dùng con trỏ sau khi đã giải phóng.,delete p; cout<<*p;
+12,Double free,Giải phóng cùng bộ nhớ hai lần.,delete p; delete p;
+13,Memory leak,Không giải phóng vùng nhớ đã cấp phát.,new int[10];
+14,Dangling pointer,Con trỏ trỏ vào vùng nhớ đã hết hiệu lực.,return &x; // x là biến local
+15,Out-of-bounds array access,Index vượt kích thước mảng.,a[10] khi a chỉ có 5 phần tử
+16,Stack overflow,Gọi đệ quy vô hạn hoặc stack quá lớn.,void f(){f();}
+17,Floating point exception,Chia cho 0 hoặc tràn số thực.,int x=1/0;
+18,Division by zero,Số chia bằng 0.,float x=5/0;
+19,Race condition,Nhiều thread ghi/đọc cùng dữ liệu không đồng bộ.,"#include <thread>
+int counter = 0;
+
+void increment() { counter++; }
+
+int main() {
+    std::thread t1(increment);
+    std::thread t2(increment);
+    t1.join();
+    t2.join();
+}
+"
+20,Deadlock,Các thread chờ nhau mãi mãi.,"#include <mutex>
+std::mutex m1, m2;
+
+void thread1() {
+    m1.lock();
+    m2.lock();
+}
+
+void thread2() {
+    m2.lock();
+    m1.lock();
+}"
+21,Pointer initialization error,Con trỏ không được gán giá trị ban đầu.,int *p; *p=3;
+22,Null pointer dereference,Giải tham chiếu con trỏ NULL.,*((int*)NULL)=5;
+23,Integer overflow,Giá trị vượt quá giới hạn kiểu int.,int x=INT_MAX+1;
+24,Use of uninitialized variable,Dùng biến chưa khởi tạo.,"int x; printf(""%d"",x);"
+25,Strict aliasing violation,Truy cập object qua kiểu dữ liệu khác.,int x=1; float*f=(float*)&x;
+26,Mistaking '=' with '==',Dùng '=' thay vì '==' trong so sánh.,if(x=5){}
+27,Infinite loop,Điều kiện vòng lặp không thể false.,while(1){}
+28,Conditional logic error,Điều kiện đúng sai không theo ý muốn.,if(a>0 && a<0)
+29,Wrong operator precedence,Không dùng ngoặc dẫn đến kết quả sai.,a + b << 2
+30,Incorrect deallocation of memory allocated by malloc/new,delete pointer được malloc.,int*p=malloc(4); delete p;
+31,Unchecked input/output,Sử dụng scanf không giới hạn độ dài.,"scanf(""%s"",buf);"
+32,Format string attack,Dùng format từ input người dùng.,printf(userInput);
+33,Use of dangerous functions,"gets(), strcpy() không kiểm tra giới hạn.",gets(buf);
+34,Incorrect include order,Dẫn đến lỗi template hoặc macro.,"#include ""b.h""
+#include ""a.h""
+"
+35,Inconsistent inline function,Inline không có định nghĩa trong header.,"inline int foo() { return 1; }
+inline int foo() { return 2; }
+"
+36,Incorrect data alignment,Truy cập vùng nhớ không đúng alignment.,"#include <cstdint>
+struct alignas(8) A { int x; };
+char buffer[10];
+A* p = reinterpret_cast<A*>(buffer + 1);
+"
+37,Iterator invalidation,Thay đổi container làm invalid iterator.,"#include <vector>
+std::vector<int> v = {1, 2, 3};
+auto it = v.begin();
+v.push_back(4);
+int x = *it;
+"
+38,Out-of-range with at(),Gọi at() ngoài phạm vi.,v.at(10)
+39,Using reference to a temporary variable,"Lỗi này xảy ra khi chương trình tạo một biến tạm (temporary object) rồi trả về tham chiếu (reference) tới biến đó.
+Vấn đề: biến tạm chỉ tồn tại trong một expression, và bị hủy ngay sau khi câu lệnh kết thúc.","const int& getValue() {
+    return 5;
+}
+int main() {
+    const int& r = getValue();
+    std::cout << r << std::endl;
+}
+"
+40,Incorrect 2D array allocation,"Lỗi ""Incorrect 2D array allocation"" xảy ra khi mảng hai chiều được cấp phát sai kích thước hoặc sai cách (như quên nhân sizeof, cấp phát thiếu từng hàng, hoặc truy cập như 2D trong khi chỉ cấp phát 1D), dẫn đến tràn bộ nhớ hoặc hành vi không xác định.","int **a = malloc(3 * sizeof(int*));
+for (int i = 0; i < 3; i++) {
+    a[i] = malloc(5);
+}
+
+a[1][2] = 10;"
+41,Incorrect use of smart pointer,"Lỗi ""Incorrect use of smart pointer"" xảy ra khi sử dụng smart pointer không đúng cách, như dùng nhiều smart pointer cùng sở hữu một raw pointer, tạo vòng tham chiếu, giải phóng sai kiểu hoặc mix giữa raw pointer và smart pointer dẫn đến rò rỉ hoặc double free.","std::shared_ptr<int> p1(new int(5));
+int *raw = p1.get();
+delete raw; 
+"
+42,Circular ownership,"Lỗi ""Circular ownership"" xảy ra khi hai hoặc nhiều smart pointer (thường là shared_ptr) giữ sở hữu lẫn nhau, khiến bộ nhớ không bao giờ được giải phóng vì reference count không giảm về 0, dẫn đến rò rỉ bộ nhớ.","struct A { std::shared_ptr<A> other; };
+
+auto a = std::make_shared<A>();
+auto b = std::make_shared<A>();
+a->other = b;
+b->other = a;
+"
+43,Incorrect mutex unlock,"Lỗi ""Incorrect mutex unlock"" xảy ra khi một mutex được mở khóa sai nguyên tắc, như unlock khi chưa lock, unlock từ thread khác, hoặc unlock nhiều lần, dẫn đến hành vi không xác định hoặc crash chương trình.","std::mutex m;
+
+m.unlock();
+"
+44,Incorrect atomic usage,"Lỗi ""Incorrect atomic usage"" xảy ra khi biến atomic bị sử dụng không đúng cách, ví dụ truy cập đồng thời mà không dùng các phương thức atomic, hoặc mix với thao tác không an toàn, dẫn đến race condition hoặc hành vi không xác định.","std::atomic<int> a(0);
+int x = a + 1;
+a = x;
+"
+45,Wrong number of printf/scanf arguments,"Lỗi ""Wrong number of printf/scanf arguments"" xảy ra khi số lượng hoặc kiểu đối số truyền vào printf/scanf không khớp với định dạng chuỗi, dẫn đến hành vi không xác định hoặc crash chương trình.","int x;
+printf(""%d %d"", 5);
+scanf(""%d %d"", &x);
+"
+46,Incorrect use of null character,"Lỗi ""Incorrect use of null character"" xảy ra khi ký tự null '\0' được sử dụng sai cách trong chuỗi, chẳng hạn ghi tràn, thiếu null-terminator, hoặc xử lý nhầm vị trí, dẫn đến hành vi không xác định hoặc lỗi khi thao tác chuỗi.","char str[5] = {'H', 'e', 'l', 'l', 'o'};
+printf(""%s"", str);
+"
+47,Incorrect '&' address usage in scanf,"Lỗi ""Incorrect '&' address usage in scanf"" xảy ra khi không truyền đúng địa chỉ của biến cho scanf, như quên dùng '&' với biến kiểu cơ bản, dẫn đến ghi vào vùng nhớ không hợp lệ và hành vi không xác định.
+","int x;
+scanf(""%d"", x);
+"
+48,Reference exceeds lifetime scope,"Lỗi ""Reference exceeds lifetime scope"" xảy ra khi một tham chiếu (reference) trỏ tới biến cục bộ hoặc temporary đã bị hủy sau khi ra khỏi phạm vi, dẫn đến dangling reference và hành vi không xác định.
+","int& foo() {
+    int x = 10;
+    return x;
+}
+
+int main() {
+    int& r = foo();
+    std::cout << r;
+}
+"
+49,Duplicate variable declaration,"Lỗi ""Duplicate variable declaration"" xảy ra khi cùng một tên biến được khai báo nhiều lần trong cùng một phạm vi, gây lỗi biên dịch.","int x = 5;
+int x = 10;
+"
+50,Pointer misassignment,"Lỗi ""Pointer misassignment"" xảy ra khi một con trỏ được gán sai địa chỉ hoặc kiểu dữ liệu, dẫn đến truy cập bộ nhớ không hợp lệ hoặc hành vi không xác định.
+","int a = 5;
+double* p = &a;
+"
+51,Incorrect build order,"Lỗi ""Incorrect build order"" xảy ra khi các file nguồn hoặc thư viện được biên dịch/liên kết không đúng thứ tự, dẫn đến lỗi undefined reference hoặc link error.
+","g++ main.cpp utils.cpp -o program
+"
+52,Wrong namespace,"Lỗi ""Wrong namespace"" xảy ra khi truy cập biến, hàm hoặc lớp từ namespace sai, dẫn đến lỗi biên dịch hoặc không tìm thấy định nghĩa.
+","namespace A {
+    int x = 5;
+}
+
+int main() {
+    std::cout << x;
+}
+"
+53,Template deduction failed,"Lỗi ""Template deduction failed"" xảy ra khi trình biên dịch không thể suy luận kiểu cho template từ các đối số truyền vào, dẫn đến lỗi biên dịch.","template <typename T>
+void func(T a, T b) {}
+
+int main() {
+    func(5, 3.14);
+}
+"
+54,SFINAE error,"Lỗi ""SFINAE error"" xảy ra khi Substitution Failure Is Not An Error (SFINAE) không hoạt động như dự kiến, thường do template không thỏa mãn điều kiện, dẫn đến lỗi biên dịch hoặc không chọn được overload.
+","template <typename T>
+auto func(T t) -> decltype(t.size()) {
+    return t.size();
+}
+
+int main() {
+    func(10);
+}
+"
+55,Incorrect escape character in string,"Lỗi ""Incorrect escape character in string"" xảy ra khi chuỗi chứa ký tự escape sai cú pháp hoặc không hợp lệ, dẫn đến lỗi biên dịch hoặc hành vi không xác định.
+","char* s = ""Hello\qWorld"";
+"
+56,Wrong function return type,"Lỗi ""Wrong function return type"" xảy ra khi kiểu trả về của hàm không khớp với giá trị thực sự được trả về, dẫn đến lỗi biên dịch hoặc hành vi không xác định.","int foo() {
+    return 3.14;
+}
+"
+57,Missing return,"Lỗi ""Missing return"" xảy ra khi một hàm có kiểu trả về khác `void` nhưng không có câu lệnh `return`, dẫn đến lỗi biên dịch hoặc hành vi không xác định.
+","int foo() {
+    int x = 5;
+}
+"
+58,Calling virtual function in constructor,"Lỗi ""Calling virtual function in constructor"" xảy ra khi gọi một hàm ảo (virtual) bên trong constructor, dẫn đến việc gọi phiên bản của lớp cơ sở thay vì lớp dẫn xuất, có thể gây hành vi không mong muốn.
+","struct Base {
+    Base() { foo(); }
+    virtual void foo() { std::cout << ""Base""; }
+};
+
+struct Derived : Base {
+    void foo() override { std::cout << ""Derived""; }
+};
+
+int main() {
+    Derived d;
+}
+"
+59,Incorrect constructor initialization order,"Lỗi ""Incorrect constructor initialization order"" xảy ra khi các thành phần của lớp được khởi tạo theo thứ tự khác với thứ tự khai báo trong lớp, dẫn đến giá trị không mong muốn hoặc hành vi không xác định.
+","struct A {
+    int x;
+    int y;
+    A() : y(2), x(y + 1) {}
+};
+"
+60,Incorrect override,"Lỗi ""Incorrect override"" xảy ra khi một hàm ghi đè (override) trong lớp dẫn xuất không khớp với hàm ảo trong lớp cơ sở về chữ ký, dẫn đến lỗi biên dịch hoặc không thực hiện polymorphism như mong muốn.
+","struct Base {
+    virtual void foo(int x) {}
+};
+
+struct Derived : Base {
+    void foo(double x) override {}
+};
+"
+61,Missing virtual destructor,"Lỗi ""Missing virtual destructor"" xảy ra khi một lớp cơ sở có hàm ảo nhưng không khai báo destructor là virtual, dẫn đến việc destructor của lớp dẫn xuất không được gọi khi delete qua con trỏ lớp cơ sở.","struct Base {
+    virtual void foo() {}
+};
+
+struct Derived : Base {
+    ~Derived() { std::cout << ""Derived destroyed""; }
+};
+
+int main() {
+    Base* b = new Derived();
+    delete b;
+}
+"
+62,Incorrect copy constructor,"Lỗi ""Incorrect copy constructor"" xảy ra khi copy constructor được định nghĩa sai, ví dụ không sao chép đúng tất cả thành phần, dẫn đến hành vi không xác định hoặc rò rỉ bộ nhớ.
+","struct A {
+    int* ptr;
+    A(int val) { ptr = new int(val); }
+    A(const A& other) { ptr = other.ptr; }
+};
+"
+63,Incorrect operator=,"Lỗi ""Incorrect operator="" xảy ra khi toán tử gán được định nghĩa sai, như không xử lý tự gán hoặc không sao chép đúng dữ liệu động, dẫn đến rò rỉ bộ nhớ hoặc hành vi không xác định.
+","struct A {
+    int* ptr;
+    A(int val) { ptr = new int(val); }
+    A& operator=(const A& other) {
+        ptr = other.ptr;
+        return *this;
+    }
+};
+"
+64,Operator overloading error,"Lỗi ""Operator overloading error"" xảy ra khi toán tử được nạp chồng không đúng cú pháp, kiểu trả về hoặc tham số, dẫn đến lỗi biên dịch hoặc hành vi không xác định.
+","struct A {
+    int value;
+    void operator+(const A& other) {
+        value += other.value;
+    }
+};
+"
+65,Wide/narrow character error,"Lỗi ""Wide/narrow character error"" xảy ra khi ký tự rộng (wide character) và ký tự hẹp (narrow character) được dùng không tương thích, dẫn đến lỗi biên dịch hoặc kết quả không đúng.","char c = L'A';
+wchar_t wc = 'B';
+"
+66,Runtime regex error,"Lỗi ""Runtime regex error"" xảy ra khi biểu thức chính quy (regex) được sử dụng sai cú pháp hoặc không hợp lệ, dẫn đến ngoại lệ hoặc lỗi thời gian chạy.
+","#include <regex>
+std::regex r(""[A-Z]{3"");
+std::smatch m;
+std::regex_match(""ABC"", m, r);
+"
+67,Invalid reinterpret_cast,"Lỗi ""Invalid reinterpret_cast"" xảy ra khi sử dụng reinterpret_cast không đúng kiểu dữ liệu, dẫn đến hành vi không xác định hoặc crash chương trình.
+","int x = 5;
+double* p = reinterpret_cast<double*>(&x);
+"
+68,Incorrect RVO object lifetime,"Lỗi ""Incorrect RVO object lifetime"" xảy ra khi giả sử Return Value Optimization (RVO) sẽ kéo dài lifetime của object, nhưng thực tế object tạm thời bị hủy sớm, dẫn đến dangling reference hoặc undefined behavior.
+","struct A { int x; };
+A& foo() {
+    return A{5};
+}
+
+int main() {
+    A& a = foo();
+}
+"
+69,Wrong floating-point format,"Lỗi ""Wrong floating-point format"" xảy ra khi định dạng chuỗi printf/scanf không khớp với kiểu số thực, dẫn đến kết quả sai hoặc hành vi không xác định.
+","float x = 3.14;
+printf(""%lf"", x);
+"
+70,Incorrect data structure,"Lỗi ""Incorrect data structure"" xảy ra khi sử dụng cấu trúc dữ liệu không phù hợp với yêu cầu, dẫn đến hiệu năng kém, lỗi logic hoặc hành vi không xác định.
+","#include <vector>
+std::vector<int> v;
+v[10] = 5;
+"
+71,Not checking nullptr,"Lỗi ""Not checking nullptr"" xảy ra khi sử dụng con trỏ mà không kiểm tra giá trị nullptr trước khi truy cập, dẫn đến segmentation fault hoặc hành vi không xác định.
+","int* p = nullptr;
+*p = 5;
+"
+72,Move semantics error,"Lỗi ""Move semantics error"" xảy ra khi sử dụng move semantics sai cách, như move một object đã bị move trước đó hoặc không reset trạng thái object nguồn, dẫn đến hành vi không xác định.
+","#include <utility>
+std::string s1 = ""Hello"";
+std::string s2 = std::move(s1);
+std::cout << s1;
+"
+73,Dangling reference,"Lỗi ""Dangling reference"" xảy ra khi một tham chiếu (reference) trỏ tới vùng nhớ đã bị giải phóng hoặc object tạm thời đã bị hủy, dẫn đến hành vi không xác định.
+","int& foo() {
+    int x = 10;
+    return x;
+}
+
+int main() {
+    int& r = foo();
+}
+"
+74,Float precision error,"Lỗi ""Float precision error"" xảy ra khi số thực được lưu trữ hoặc tính toán vượt quá độ chính xác của kiểu float/double, dẫn đến kết quả sai hoặc không chính xác.
+","float a = 0.1f;
+float sum = a + a + a + a + a + a + a + a + a + a;
+"
+75,Overflow due to long long,"Lỗi ""Overflow due to long long"" xảy ra khi phép toán trên kiểu `long long` vượt quá giới hạn lưu trữ của kiểu, dẫn đến kết quả không chính xác hoặc undefined behavior.
+","long long x = 9223372036854775807;
+x += 1;
+"
+76,Bit shift out of range,"Lỗi ""Bit shift out of range"" xảy ra khi phép dịch bit (<< hoặc >>) dịch vượt quá số bit của kiểu dữ liệu, dẫn đến hành vi không xác định.
+","int x = 1;
+int y = x << 32;
+"
+77,Modulo with negative number error,"Lỗi ""Modulo with negative number error"" xảy ra khi toán tử modulo (%) được áp dụng với số âm mà không xử lý đúng, dẫn đến kết quả không mong muốn hoặc khác chuẩn.
+","int x = -5 % 3;
+"
+78,Buffer overflow in sprintf,"Lỗi ""Buffer overflow in sprintf"" xảy ra khi dùng sprintf ghi vào mảng ký tự mà không kiểm soát kích thước, dẫn đến tràn bộ nhớ và hành vi không xác định.
+","char buf[5];
+sprintf(buf, ""Hello, world!"");
+"
+79,Incorrect use of memcmp,"Lỗi ""Incorrect use of memcmp"" xảy ra khi sử dụng memcmp sai cách, như so sánh quá nhiều byte hoặc không đúng vùng nhớ, dẫn đến kết quả sai hoặc hành vi không xác định.
+","char a[3] = ""ab"";
+char b[3] = ""abc"";
+memcmp(a, b, 3);
+"
+80,Wrong malloc size,"Lỗi ""Wrong malloc size"" xảy ra khi cấp phát bộ nhớ với kích thước sai, như thiếu nhân sizeof hoặc tính toán nhầm, dẫn đến tràn bộ nhớ hoặc hành vi không xác định.
+","int* p = (int*)malloc(5);
+"
+81,Freeing pointer not pointing to block start,"Lỗi ""Freeing pointer not pointing to block start"" xảy ra khi gọi free trên con trỏ không phải địa chỉ đầu của block do malloc/new cấp phát, dẫn đến hành vi không xác định hoặc crash chương trình.
+","int* p = (int*)malloc(10 * sizeof(int));
+free(p + 1);
+"
+82,Incorrect enum usage,"Lỗi ""Incorrect enum usage"" xảy ra khi enum được sử dụng sai cách, như gán giá trị ngoài phạm vi, dùng sai kiểu, hoặc so sánh không hợp lệ, dẫn đến hành vi không xác định.
+","enum Color { Red, Green, Blue };
+Color c = 5;
+"
+83,Incorrect use of volatile,"Lỗi ""Incorrect use of volatile"" xảy ra khi biến volatile được sử dụng sai cách, như giả định compiler sẽ tối ưu hóa dữ liệu không thay đổi, dẫn đến lỗi logic hoặc race condition.
+","volatile int x = 0;
+int y = x + x;
+"
+84,Macro error,"Lỗi ""Macro error"" xảy ra khi macro được định nghĩa hoặc sử dụng sai cách, dẫn đến lỗi biên dịch, hành vi không xác định hoặc kết quả sai.
+","#define SQUARE(x) x * x
+int a = SQUARE(1 + 2);
+"
+85,Macro recursion,"Lỗi ""Macro recursion"" xảy ra khi macro tự gọi chính nó hoặc tạo vòng lặp vô hạn trong quá trình mở rộng, dẫn đến lỗi biên dịch hoặc stack overflow.
+","#define FOO FOO
+int main() {
+    int x = FOO;
+}
+"
+86,Multiple include,"Lỗi ""Multiple include"" xảy ra khi cùng một file header được include nhiều lần mà không có include guard hoặc #pragma once, dẫn đến lỗi định nghĩa trùng lặp.
+","#include ""header.h""
+#include ""header.h""
+"
+87,Missing break in switch,"Lỗi ""Missing break in switch"" xảy ra khi một case trong switch thiếu câu lệnh break, dẫn đến việc thực hiện rơi xuống (fall-through) các case tiếp theo không mong muốn.
+","int x = 1;
+switch(x) {
+    case 1:
+        std::cout << ""One"";
+    case 2:
+        std::cout << ""Two"";
+}
+"
+88,Non-null-terminated char array,"Lỗi ""Non-null-terminated char array"" xảy ra khi mảng ký tự không kết thúc bằng ký tự null '\0', dẫn đến hành vi không xác định khi thao tác chuỗi.
+","char str[3] = {'a', 'b', 'c'};
+printf(""%s"", str);
+"
+89,Static object construction error,"Lỗi ""Static object construction error"" xảy ra khi object tĩnh bị khởi tạo sai cách hoặc phụ thuộc vào thứ tự khởi tạo giữa các file, dẫn đến hành vi không xác định.
+","#include <iostream>
+
+struct A {
+    A() { std::cout << ""A""; }
+};
+
+A a;
+int main() {}
+"
+90,Iterating past end() iterator,"Lỗi ""Iterating past end() iterator"" xảy ra khi iterator vượt quá vị trí end() của container, dẫn đến truy cập bộ nhớ không hợp lệ và hành vi không xác định.
+","#include <vector>
+std::vector<int> v = {1, 2, 3};
+auto it = v.end();
+++it;
+"
+91,Memory alignment violation,"Lỗi ""Memory alignment violation"" xảy ra khi truy cập dữ liệu tại địa chỉ không đúng alignment yêu cầu của kiểu, dẫn đến crash hoặc hành vi không xác định trên một số kiến trúc.
+","#include <cstdint>
+char buffer[10];
+int* p = reinterpret_cast<int*>(buffer + 1);
+*p = 5;
+"
+92,Incorrect file operation,"Lỗi ""Incorrect file operation"" xảy ra khi thao tác trên file không đúng cách, như đọc ghi file chưa mở, mở file sai chế độ, hoặc không kiểm tra lỗi, dẫn đến hành vi không xác định hoặc crash.
+","#include <cstdio>
+FILE* f;
+fwrite(""Hello"", 1, 5, f);
+"
+93,Incorrect use of fread/fwrite,"Lỗi ""Incorrect use of fread/fwrite"" xảy ra khi sử dụng fread hoặc fwrite sai tham số, như size, count, hoặc con trỏ dữ liệu không hợp lệ, dẫn đến đọc/ghi sai hoặc buffer overflow.
+","#include <cstdio>
+char buf[5];
+FILE* f = fopen(""file.txt"", ""r"");
+fread(buf, 5, 10, f);
+"
+94,Overflow when parsing input,"Lỗi ""Overflow when parsing input"" xảy ra khi dữ liệu đầu vào vượt quá kích thước của biến hoặc buffer, dẫn đến tràn số hoặc tràn bộ nhớ.
+","char buf[5];
+scanf(""%s"", buf);
+"
+95,Incorrect runtime time format,"Lỗi ""Incorrect runtime time format"" xảy ra khi định dạng thời gian được sử dụng sai trong các hàm xử lý thời gian, dẫn đến kết quả không đúng hoặc lỗi runtime.
+","#include <ctime>
+char buffer[20];
+std::time_t t = std::time(nullptr);
+std::strftime(buffer, sizeof(buffer), ""%Y-%m-%d %Q"", std::localtime(&t));
+"
+96,Object slicing,"Lỗi ""Object slicing"" xảy ra khi một object dẫn xuất được gán cho object cơ sở bằng giá trị (by value), làm mất các thành phần của lớp dẫn xuất, dẫn đến dữ liệu bị cắt và hành vi không mong muốn.
+","struct Base { int x; };
+struct Derived : Base { int y; };
+
+Derived d;
+Base b = d;
+"
+97,Referencing freed memory,"Lỗi ""Referencing freed memory"" xảy ra khi truy cập vùng nhớ đã bị giải phóng, dẫn đến hành vi không xác định hoặc crash chương trình.
+","int* p = (int*)malloc(sizeof(int));
+free(p);
+*p = 5;
+"
+98,Incorrect use of new[] and delete,"Lỗi ""Incorrect use of new[] and delete"" xảy ra khi sử dụng không tương thích giữa new/new[] và delete/delete[], dẫn đến rò rỉ bộ nhớ hoặc hành vi không xác định.
+","int* p = new int[5];
+delete p;
+"
+99,Incorrect initialization list,"Lỗi ""Incorrect initialization list"" xảy ra khi danh sách khởi tạo (constructor initialization list) sử dụng sai thứ tự hoặc sai kiểu, dẫn đến giá trị không đúng hoặc hành vi không xác định.
+","struct A {
+    int x;
+    int y;
+    A() : y(2), x(y + 1) {}
+};
+"
+100,General Undefined Behavior,"Lỗi ""General Undefined Behavior"" xảy ra khi chương trình thực hiện các thao tác không xác định theo chuẩn C/C++, như truy cập bộ nhớ ngoài vùng, sử dụng con trỏ hỏng, chia cho 0, hoặc dùng giá trị chưa khởi tạo, dẫn đến hành vi không lường trước được.
+","int x;
+int y = x + 5;
+"
